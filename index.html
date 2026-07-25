@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" id="htmlRoot" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Azlan Toy Store — Hisaab App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFF9F0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html[data-theme="light"]{
+    --bg-deep:#FFF9F0; --bg-night:#FFFFFF; --card:#FFFFFF; --card-light:#FFF1DE;
+    --coral:#FF5D73; --mango:#FFA23A; --mint:#00B8A3; --lilac:#7C5CFC; --rose:#FF7A9E;
+    --text-hi:#2B1B34; --text-lo:#93849B; --line:#F1E2DE; --shadow-tint:rgba(255,93,115,0.28);
+  }
+  html[data-theme="dark"]{
+    --bg-deep:#0F1024; --bg-night:#161833; --card:#1E2044; --card-light:#282B5A;
+    --coral:#FF6B4A; --mango:#FFC857; --mint:#4ECDC4; --lilac:#9D8CFF; --rose:#FF7A9E;
+    --text-hi:#F6F4EE; --text-lo:#9698BE; --line:#2E3163; --shadow-tint:rgba(255,107,74,0.45);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    background: var(--bg-deep);
+    min-height:100vh; font-family:'Inter',sans-serif; color:var(--text-hi); transition:background .25s ease, color .25s ease;
+  }
+  html[dir="rtl"] body{ font-family:'Inter','Noto Nastaliq Urdu',sans-serif; }
+  #app{ max-width:460px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; }
+  .statusbar{ height:14px; }
+  .screen{ flex:1; overflow-y:auto; padding: 14px 16px 100px; animation: fadeIn .25s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:6px 2px 16px; gap:8px; }
+  .header-row{ display:flex; align-items:center; gap:11px; min-width:0; }
+  .logo-mark{ width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--coral),var(--mango)); display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:17px; color:#fff; flex-shrink:0; }
+  .shop-name{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:18px; line-height:1.2; }
+  .greeting{ color:var(--text-lo); font-size:11px; font-weight:500; }
+  .topbar-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .icon-btn{ width:32px; height:32px; border-radius:10px; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .lang-toggle{ display:flex; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:3px; gap:2px; }
+  .lang-toggle button{ border:none; background:none; color:var(--text-lo); font-size:10.5px; font-weight:800; padding:6px 9px; border-radius:16px; font-family:'Inter',sans-serif; }
+  .lang-toggle button.on{ background:var(--coral); color:#fff; }
+
+  .hero-card{ background:linear-gradient(135deg,var(--coral),var(--mango)); border-radius:24px; padding:20px; position:relative; overflow:hidden; margin-bottom:16px; box-shadow:0 14px 30px -10px var(--shadow-tint); }
+  .hero-card::after{ content:''; position:absolute; inset-inline-end:-30px; top:-30px; width:130px; height:130px; background:rgba(255,255,255,0.18); border-radius:50%; }
+  .hero-label{ color:rgba(255,255,255,0.9); font-size:12px; font-weight:600; }
+  .hero-amount{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:32px; color:#fff; margin-top:2px; }
+  .hero-row{ display:flex; gap:22px; margin-top:14px; position:relative; }
+  .hero-mini .l{ font-size:10.5px; color:rgba(255,255,255,0.85); font-weight:600; }
+  .hero-mini .v{ font-size:15px; font-weight:800; color:#fff; margin-top:1px; }
+
+  .target-bar-wrap{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 15px; margin-bottom:16px; }
+  .target-bar-top{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-lo); font-weight:700; margin-bottom:8px; }
+  .target-bar-track{ height:9px; border-radius:6px; background:var(--card-light); overflow:hidden; }
+  .target-bar-fill{ height:100%; border-radius:6px; background:linear-gradient(90deg,var(--mint),var(--coral)); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .stat-box{ background:var(--card); border-radius:18px; padding:14px; border:1px solid var(--line); }
+  .stat-icon{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; margin-bottom:8px; }
+  .stat-box .l{ font-size:11px; color:var(--text-lo); }
+  .stat-box .v{ font-size:17px; font-weight:800; margin-top:2px; font-family:'Baloo 2',sans-serif; }
+
+  .section-title{ display:flex; align-items:center; justify-content:space-between; margin:18px 2px 10px; }
+  .section-title h3{ font-size:14px; font-weight:700; font-family:'Baloo 2',sans-serif; }
+  .section-title span{ font-size:11.5px; color:var(--mango); font-weight:700; }
+
+  .toy-row{ display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; margin-bottom:9px; }
+  .toy-emoji{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; background:var(--card-light); overflow:hidden; }
+  .toy-emoji img{ width:100%; height:100%; object-fit:cover; }
+  .toy-info{ flex:1; min-width:0; }
+  .toy-info .name{ font-size:13px; font-weight:700; }
+  .toy-info .meta{ font-size:10.5px; color:var(--text-lo); margin-top:1px; }
+  .toy-price{ text-align:end; }
+  .toy-price .amt{ font-size:13px; font-weight:800; color:var(--mint); }
+  .stock-pill{ font-size:9px; font-weight:700; padding:2px 7px; border-radius:20px; margin-top:3px; display:inline-block; }
+  .low{ background:rgba(255,93,115,0.15); color:var(--coral); }
+  .ok{ background:rgba(0,184,163,0.13); color:var(--mint); }
+  .edit-ic{ width:28px; height:28px; border-radius:9px; background:var(--card-light); display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; border:none; color:var(--text-lo); }
+
+  .empty{ text-align:center; padding:30px 10px; color:var(--text-lo); font-size:12px; }
+
+  .bottomnav{ position:sticky; bottom:0; left:0; right:0; height:74px; background:var(--bg-night); backdrop-filter:blur(14px); border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around; padding-bottom:10px; }
+  .navitem{ display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--text-lo); font-size:9.5px; font-weight:600; background:none; border:none; font-family:inherit; }
+  .navitem .ic{ width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .navitem.active{ color:var(--coral); }
+  .navitem.active .ic{ background:rgba(255,93,115,0.13); border-radius:10px; }
+  .fab{ width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--mango),var(--coral)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:26px; font-weight:800; margin-top:-28px; box-shadow:0 10px 20px -6px var(--shadow-tint); border:4px solid var(--bg-night); }
+
+  .udhaar-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px; margin-bottom:9px; }
+  .udhaar-top{ display:flex; align-items:center; gap:12px; }
+  .avatar{ width:40px; height:40px; border-radius:50%; background:var(--card-light); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--lilac); font-size:13px; flex-shrink:0; }
+  .udhaar-info{ flex:1; }
+  .udhaar-info .n{ font-size:13px; font-weight:700; }
+  .udhaar-info .d{ font-size:10.5px; color:var(--text-lo); margin-top:1px; }
+  .udhaar-amt{ font-size:14px; font-weight:800; color:var(--coral); }
+  .pay-btn{ background:var(--mint); color:#fff; border:none; border-radius:10px; padding:6px 10px; font-size:10.5px; font-weight:700; font-family:inherit; }
+  .partial-btn{ background:none; border:none; color:var(--text-lo); font-size:10px; font-weight:700; text-decoration:underline; font-family:inherit; padding:4px; }
+  .partial-row{ display:flex; gap:8px; margin-top:10px; }
+  .partial-row input{ margin-bottom:0; flex:1; padding:9px; font-size:12px; }
+  .partial-row button{ background:var(--mint); color:#fff; border:none; border-radius:10px; padding:0 14px; font-size:11px; font-weight:800; font-family:inherit; }
+
+  label{ font-size:11.5px; color:var(--text-lo); font-weight:600; display:block; margin-bottom:6px; }
+  input, select{ width:100%; background:var(--card-light); border:1px solid var(--line); color:var(--text-hi); border-radius:12px; padding:12px; font-size:13px; font-weight:700; font-family:inherit; margin-bottom:14px; }
+  .btn{ width:100%; border:none; border-radius:14px; padding:14px; font-size:13.5px; font-weight:800; font-family:'Baloo 2',sans-serif; cursor:pointer; }
+  .btn-primary{ background:linear-gradient(135deg,var(--coral),var(--mango)); color:#fff; }
+  .btn-danger{ background:none; color:var(--coral); border:1.5px solid var(--coral); margin-top:6px; }
+  .btn-ghost{ background:var(--card); color:var(--text-hi); border:1px solid var(--line); }
+  .paytype{ display:flex; gap:10px; margin-bottom:14px; }
+  .paytype button{ flex:1; padding:12px; border-radius:14px; font-weight:800; font-size:12.5px; border:1px solid var(--line); background:var(--card); color:var(--text-lo); font-family:inherit; }
+  .paytype button.on{ background:var(--coral); color:#fff; border-color:var(--coral); }
+  .total-preview{ background:linear-gradient(135deg,var(--mint),#00998A); border-radius:20px; padding:18px; text-align:center; margin-bottom:12px; }
+  .total-preview .l{ font-size:12px; color:rgba(255,255,255,0.9); font-weight:600; }
+  .total-preview .v{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:28px; color:#fff; }
+  .profit-preview{ text-align:center; margin-bottom:16px; font-size:11.5px; color:var(--text-lo); font-weight:600; }
+  .profit-preview b{ color:var(--mango); }
+
+  .toast{ position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:var(--mint); color:#fff; font-weight:800; font-size:12.5px; padding:10px 20px; border-radius:20px; box-shadow:0 10px 20px -5px rgba(0,0,0,0.25); z-index:999; opacity:0; pointer-events:none; transition:.25s; white-space:nowrap; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(-6px); }
+
+  .search-wrap{ position:relative; margin-bottom:14px; }
+  .search-wrap input{ margin-bottom:0; padding-inline-start:38px; }
+  .search-wrap .si{ position:absolute; inset-inline-start:12px; top:50%; transform:translateY(-50%); color:var(--text-lo); font-size:14px; }
+
+  .chip-row{ display:flex; gap:8px; overflow-x:auto; margin-bottom:14px; padding-bottom:2px; }
+  .chip-row::-webkit-scrollbar{ display:none; }
+  .chip{ flex-shrink:0; padding:8px 14px; border-radius:20px; background:var(--card); border:1px solid var(--line); color:var(--text-lo); font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .chip.on{ background:var(--coral); color:#fff; border-color:var(--coral); }
+
+  .day-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 15px; margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+  .day-card .dd{ width:46px; height:46px; border-radius:13px; background:var(--card-light); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
+  .day-card .dd .num{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:16px; color:var(--mango); line-height:1; }
+  .day-card .dd .mon{ font-size:8.5px; color:var(--text-lo); font-weight:700; margin-top:1px; }
+  .day-card .info{ flex:1; min-width:0; }
+  .day-card .info .dt{ font-size:13px; font-weight:700; }
+  .day-card .info .sum{ font-size:10.5px; color:var(--text-lo); margin-top:2px; }
+  .day-card .prof{ text-align:end; }
+  .day-card .prof .v{ font-size:13.5px; font-weight:800; color:var(--mint); }
+  .day-card .prof .l{ font-size:9.5px; color:var(--text-lo); }
+  .day-card .chev{ color:var(--text-lo); font-size:14px; }
+
+  .back-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .back-btn{ width:34px; height:34px; border-radius:11px; background:var(--card); border:1px solid var(--line); color:var(--text-hi); display:flex; align-items:center; justify-content:center; font-size:15px; font-family:inherit; }
+  .back-row .spacer{ flex:1; }
+
+  .tx-row{ display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 13px; margin-bottom:8px; }
+  .tx-ic{ width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; overflow:hidden; }
+  .tx-ic img{ width:100%; height:100%; object-fit:cover; }
+  .tx-info{ flex:1; min-width:0; }
+  .tx-info .t{ font-size:12.5px; font-weight:700; }
+  .tx-info .s{ font-size:10.5px; color:var(--text-lo); margin-top:1px; }
+  .tx-amt{ font-size:13px; font-weight:800; }
+  .tx-del{ background:none; border:none; color:var(--text-lo); font-size:14px; padding:4px 2px; }
+
+  .photo-picker{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .photo-preview{ width:60px; height:60px; border-radius:16px; background:var(--card-light); border:1px dashed var(--line); display:flex; align-items:center; justify-content:center; font-size:24px; overflow:hidden; flex-shrink:0; }
+  .photo-preview img{ width:100%; height:100%; object-fit:cover; }
+  .photo-btn{ flex:1; background:var(--card); border:1px solid var(--line); color:var(--text-hi); border-radius:12px; padding:11px; font-size:12px; font-weight:700; text-align:center; font-family:inherit; cursor:pointer; }
+
+  .settings-row{ display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 15px; margin-bottom:10px; }
+  .settings-row .lab{ font-size:12.5px; font-weight:700; }
+  .settings-row .sub{ font-size:10.5px; color:var(--text-lo); margin-top:2px; }
+  .theme-pick{ display:flex; gap:8px; }
+  .theme-pick button{ padding:8px 14px; border-radius:12px; font-size:11.5px; font-weight:800; border:1px solid var(--line); background:var(--card-light); color:var(--text-lo); font-family:inherit; }
+  .theme-pick button.on{ background:var(--coral); color:#fff; border-color:var(--coral); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="statusbar"></div>
+  <div class="screen" id="screen"></div>
+  <div class="bottomnav">
+    <button class="navitem" data-screen="dashboard"><div class="ic">🏠</div><span data-t="nav_home"></span></button>
+    <button class="navitem" data-screen="history"><div class="ic">🗂️</div><span data-t="nav_history"></span></button>
+    <button class="fab" id="fabBtn">+</button>
+    <button class="navitem" data-screen="udhaar"><div class="ic">🧍</div><span data-t="nav_udhaar"></span></button>
+    <button class="navitem" data-screen="reports"><div class="ic">📊</div><span data-t="nav_reports"></span></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CATEGORIES ================= */
+const CATS = [
+  {key:'cars', emoji:'🚗', ur:'گاڑیاں', en:'Cars'},
+  {key:'soft', emoji:'🧸', ur:'نرم کھلونے', en:'Soft Toys'},
+  {key:'games', emoji:'🎲', ur:'گیمز', en:'Games'},
+  {key:'outdoor', emoji:'🪁', ur:'آؤٹ ڈور', en:'Outdoor'},
+  {key:'edu', emoji:'📚', ur:'تعلیمی', en:'Educational'},
+  {key:'other', emoji:'🎁', ur:'دیگر', en:'Other'},
+];
+function catLabel(key){ const c = CATS.find(x=>x.key===key); if(!c) return ''; return c.emoji+' '+(currentLang==='ur'?c.ur:c.en); }
+
+/* ================= LANGUAGE ================= */
+const LANG = {
+  ur:{
+    nav_home:'ہوم', nav_udhaar:'اُدھار', nav_reports:'رپورٹ', nav_history:'ریکارڈ',
+    greeting:'السلام علیکم، اعزلان بھائی', shop_name:'اعزلان ٹوائے سٹور',
+    todays_profit:'آج کا منافع', todays_sale:'آج کی سیل', todays_expense:'آج کا خرچ',
+    total_stock_value:'کل سٹاک ویلیو (خریداری)', total_udhaar:'کل اُدھار', low_stock:'کم سٹاک والے کھلونے', no_low_stock:'فی الحال کوئی چیز کم نہیں 👍',
+    stock_list:'سٹاک لسٹ', total_types:'کل اقسام', add_toy:'+ نیا کھلونا سٹاک میں شامل کریں',
+    new_toy:'نیا کھلونا', edit_toy:'کھلونا تبدیل کریں', emoji_label:'ایموجی (اگر تصویر نہ لگائیں)', name_label:'نام', category_label:'قسم',
+    cost_price_label:'خریداری قیمت (فی پیس Rs)', sell_price_label:'تجویز کردہ فروخت قیمت (فی پیس Rs)',
+    qty_label:'تعداد', save_stock:'سٹاک محفوظ کریں', update_stock:'اپڈیٹ کریں', fill_all:'براہ مہربانی سب خانے پُر کریں',
+    record_sale:'سیل ریکارڈ کریں', select_toy:'کھلونا منتخب کریں', total_amount:'کل رقم', discount_label:'ڈسکاؤنٹ (اختیاری، Rs)',
+    sell_price_now:'اس سیل کی فروخت قیمت (فی پیس)', margin_preview:'اس سیل کا منافع',
+    payment_type:'ادائیگی کی قسم', cash:'نقد', credit:'اُدھار', customer_name:'گاہک کا نام', customer_ph:'مثلاً: حامد میاں',
+    save_sale:'سیل محفوظ کریں', no_toys:'پہلے سٹاک میں کھلونے شامل کریں', enter_valid_qty:'صحیح تعداد درج کریں',
+    not_enough_stock:'اتنا سٹاک موجود نہیں', sale_saved:'سیل محفوظ ہو گئی ✅', toy_added:'کھلونا سٹاک میں شامل ہو گیا ✅', toy_updated:'کھلونا اپڈیٹ ہو گیا ✅',
+    total_pending:'کل بقایا', udhaar_register:'اُدھار رجسٹر', no_udhaar:'فی الحال کوئی اُدھار نہیں 🎉', collect:'مکمل وصول', partial_collect:'جزوی وصولی',
+    add_expense:'+ آج کا خرچ (کھاتہ) شامل کریں', udhaar_collected:'اُدھار وصول ہو گیا ✅', partial_saved:'جزوی وصولی محفوظ ہوگئی ✅',
+    add_expense_title:'خرچ شامل کریں', desc_label:'تفصیل', desc_ph:'مثلاً: نیا سٹاک، بجلی کا بل',
+    amount_label:'رقم (Rs)', save_expense:'خرچ محفوظ کریں', expense_saved:'خرچ محفوظ ہو گیا ✅',
+    week_overview:'جائزہ', reports_title:'رپورٹ', weekly_sale:'ہفتہ وار سیل', week_total_sale:'کل سیل',
+    week_profit:'کل منافع', best_sellers:'سب سے زیادہ بکنے والے', no_sales_yet:'ابھی کوئی سیل ریکارڈ نہیں ہوئی', pcs_sold:'پیس فروخت ہوئے',
+    today:'آج', history_title:'مکمل ریکارڈ', search_ph:'نام، گاہک یا رقم سے تلاش کریں...', all_time_records:'تمام دنوں کا حساب',
+    no_records:'ابھی کوئی ریکارڈ موجود نہیں', no_search_results:'کچھ نہیں ملا', day_detail:'دن کی مکمل تفصیل',
+    sales_section:'سیلز', expenses_section:'اخراجات', udhaar_section:'اُدھار انٹریز', profit_of_day:'اس دن کا منافع',
+    add_photo:'📷 تصویر لگائیں', change_photo:'📷 تصویر تبدیل کریں', per_piece_cost:'خریداری', qty_left:'باقی',
+    week_tab:'ہفتہ', month_tab:'مہینہ', delete_confirm:'کیا واقعی حذف کرنا چاہتے ہیں؟', delete:'حذف کریں', margin_pct:'منافع مارجن',
+    search_stock:'سٹاک میں تلاش کریں...', all_cat:'تمام', settings:'ترتیبات', theme_label:'تھیم', light:'روشن', dark:'گہرا',
+    low_threshold_label:'کم سٹاک حد (اس سے کم ہو تو الرٹ)', daily_target_label:'یومیہ سیل ٹارگٹ (Rs)', save_settings:'محفوظ کریں', settings_saved:'ترتیبات محفوظ ہو گئیں ✅',
+    backup_title:'ڈیٹا بیک اپ', backup_sub:'اپنا سارا ڈیٹا فائل میں محفوظ کریں', backup_btn:'⬇️ بیک اپ ڈاؤن لوڈ کریں',
+    restore_title:'ڈیٹا بحال کریں', restore_sub:'پرانی بیک اپ فائل سے ڈیٹا واپس لائیں', restore_btn:'⬆️ فائل چُنیں',
+    restore_confirm:'یہ موجودہ سارا ڈیٹا بدل دے گا۔ جاری رکھیں؟', restore_done:'ڈیٹا بحال ہو گیا ✅', restore_failed:'فائل درست نہیں',
+    target_progress:'آج کا ہدف', customers_view:'گاہک', entries_view:'اندراجات', customer_list_title:'گاہک لسٹ', no_customers:'کوئی گاہک نہیں',
+    share_day:'🔗 شیئر کریں', copied:'کاپی ہو گیا ✅', total_owed:'کل بقایا',
+  },
+  en:{
+    nav_home:'Home', nav_udhaar:'Credit', nav_reports:'Reports', nav_history:'Records',
+    greeting:'Welcome back, Azlan', shop_name:'Azlan Toy Store',
+    todays_profit:"Today's Profit", todays_sale:"Today's Sale", todays_expense:"Today's Expense",
+    total_stock_value:'Total Stock Value (Cost)', total_udhaar:'Total Credit Due', low_stock:'Low Stock Toys', no_low_stock:'Nothing running low 👍',
+    stock_list:'Stock List', total_types:'Total Items', add_toy:'+ Add New Toy to Stock',
+    new_toy:'New Toy', edit_toy:'Edit Toy', emoji_label:'Emoji (if no photo)', name_label:'Name', category_label:'Category',
+    cost_price_label:'Cost Price (per piece Rs)', sell_price_label:'Suggested Selling Price (per piece Rs)',
+    qty_label:'Quantity', save_stock:'Save Stock', update_stock:'Update', fill_all:'Please fill all fields',
+    record_sale:'Record a Sale', select_toy:'Select Toy', total_amount:'Total Amount', discount_label:'Discount (optional, Rs)',
+    sell_price_now:'Selling price for this sale (per piece)', margin_preview:'Profit on this sale',
+    payment_type:'Payment Type', cash:'Cash', credit:'Credit', customer_name:'Customer Name', customer_ph:'e.g. Hamid Mian',
+    save_sale:'Save Sale', no_toys:'Add toys to stock first', enter_valid_qty:'Enter a valid quantity',
+    not_enough_stock:'Not enough stock available', sale_saved:'Sale saved ✅', toy_added:'Toy added to stock ✅', toy_updated:'Toy updated ✅',
+    total_pending:'Total Pending', udhaar_register:'Credit Register', no_udhaar:'No pending credit 🎉', collect:'Collect Full', partial_collect:'Partial Payment',
+    add_expense:"+ Add Today's Expense", udhaar_collected:'Payment collected ✅', partial_saved:'Partial payment saved ✅',
+    add_expense_title:'Add Expense', desc_label:'Description', desc_ph:'e.g. New stock, electricity bill',
+    amount_label:'Amount (Rs)', save_expense:'Save Expense', expense_saved:'Expense saved ✅',
+    week_overview:'Overview', reports_title:'Reports', weekly_sale:'Weekly Sales', week_total_sale:'Total Sale',
+    week_profit:'Total Profit', best_sellers:'Best Sellers', no_sales_yet:'No sales recorded yet', pcs_sold:'pcs sold',
+    today:'Today', history_title:'Full Records', search_ph:'Search by name, customer or amount...', all_time_records:'All-time Daily Ledger',
+    no_records:'No records yet', no_search_results:'No matches found', day_detail:'Full Day Breakdown',
+    sales_section:'Sales', expenses_section:'Expenses', udhaar_section:'Credit Entries', profit_of_day:"Day's Profit",
+    add_photo:'📷 Add Photo', change_photo:'📷 Change Photo', per_piece_cost:'cost', qty_left:'left',
+    week_tab:'Week', month_tab:'Month', delete_confirm:'Are you sure you want to delete this?', delete:'Delete', margin_pct:'Margin',
+    search_stock:'Search stock...', all_cat:'All', settings:'Settings', theme_label:'Theme', light:'Light', dark:'Dark',
+    low_threshold_label:'Low Stock Threshold', daily_target_label:'Daily Sales Target (Rs)', save_settings:'Save Settings', settings_saved:'Settings saved ✅',
+    backup_title:'Data Backup', backup_sub:'Save all your data to a file', backup_btn:'⬇️ Download Backup',
+    restore_title:'Restore Data', restore_sub:'Bring back data from a backup file', restore_btn:'⬆️ Choose File',
+    restore_confirm:'This will replace all current data. Continue?', restore_done:'Data restored ✅', restore_failed:'Invalid file',
+    target_progress:"Today's Target", customers_view:'Customers', entries_view:'Entries', customer_list_title:'Customer List', no_customers:'No customers',
+    share_day:'🔗 Share', copied:'Copied ✅', total_owed:'Total Owed',
+  }
+};
+let currentLang = localStorage.getItem('azlan_lang') || 'ur';
+function t(key){ return LANG[currentLang][key] || key; }
+function setLang(l){
+  currentLang = l;
+  localStorage.setItem('azlan_lang', l);
+  document.getElementById('htmlRoot').setAttribute('dir', l==='ur' ? 'rtl':'ltr');
+  document.getElementById('htmlRoot').setAttribute('lang', l);
+  show(currentScreen);
+}
+
+/* ================= DATA LAYER (permanent — localStorage) ================= */
+const DB_KEY = 'azlan_toy_store_db_v3';
+function loadDB(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(raw){ try{ return JSON.parse(raw); }catch(e){} }
+  return {
+    settings: { lowStockThreshold:10, dailyTarget:0 },
+    toys: [
+      {id:1, name:'ریموٹ کنٹرول کار', emoji:'🚗', image:null, category:'cars', costPrice:650, sellPrice:950, qty:8},
+      {id:2, name:'ٹیڈی بیئر', emoji:'🧸', image:null, category:'soft', costPrice:450, sellPrice:700, qty:12},
+      {id:3, name:'یو-یو سیٹ', emoji:'🪀', image:null, category:'games', costPrice:90, sellPrice:150, qty:40},
+      {id:4, name:'لوڈو گیم', emoji:'🎲', image:null, category:'games', costPrice:180, sellPrice:280, qty:18},
+      {id:5, name:'پتنگ رنگین', emoji:'🪁', image:null, category:'outdoor', costPrice:35, sellPrice:60, qty:60},
+    ],
+    sales: [], expenses: [], udhaar: [],
+    nextId: {toy:6, sale:1, expense:1, udhaar:1}
+  };
+}
+let db = loadDB();
+if(!db.settings) db.settings = {lowStockThreshold:10, dailyTarget:0};
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmt(n){ return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+function niceDate(d){
+  const dt = new Date(d);
+  return dt.toLocaleDateString(currentLang==='ur' ? 'ur':'en-GB', {day:'numeric', month:'short', year:'numeric'});
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 1800);
+}
+function toyIcon(toy){
+  if(!toy) return '🧸';
+  return toy.image ? `<img src="${toy.image}">` : (toy.emoji || '🧸');
+}
+
+/* ================= THEME ================= */
+let currentTheme = localStorage.getItem('azlan_theme') || 'light';
+function setTheme(th){
+  currentTheme = th;
+  localStorage.setItem('azlan_theme', th);
+  document.getElementById('htmlRoot').setAttribute('data-theme', th);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', th==='light'?'#FFF9F0':'#0F1024');
+  if(currentScreen==='settings') show('settings');
+}
+
+/* ================= COMPUTED HELPERS ================= */
+function computeToday(){
+  const d = todayStr();
+  const todaySales = db.sales.filter(s=>s.date===d);
+  const saleTotal = todaySales.reduce((a,s)=>a+s.total,0);
+  const marginTotal = todaySales.reduce((a,s)=>a+s.profit,0);
+  const expTotal = db.expenses.filter(e=>e.date===d).reduce((a,e)=>a+e.amount,0);
+  return { saleTotal, expTotal, profit: marginTotal-expTotal };
+}
+function stockValue(){ return db.toys.reduce((a,t)=>a+t.costPrice*t.qty,0); }
+function udhaarTotal(){ return db.udhaar.reduce((a,u)=>a+u.amount,0); }
+
+/* ================= HEADER (shared) ================= */
+function topbar(subtitleText, titleText){
+  return `
+    <div class="topbar">
+      <div class="header-row">
+        <div class="logo-mark">A</div>
+        <div style="min-width:0;">
+          <div class="greeting">${subtitleText || t('greeting')}</div>
+          <div class="shop-name">${titleText || t('shop_name')}</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="show('stock')">📦</button>
+        <button class="icon-btn" onclick="show('settings')">⚙️</button>
+        <div class="lang-toggle">
+          <button class="${currentLang==='ur'?'on':''}" onclick="setLang('ur')">اردو</button>
+          <button class="${currentLang==='en'?'on':''}" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+  const {saleTotal, expTotal, profit} = computeToday();
+  const th = db.settings.lowStockThreshold || 10;
+  const lowStock = db.toys.filter(x=>x.qty<th).sort((a,b)=>a.qty-b.qty);
+  const target = db.settings.dailyTarget || 0;
+  const pct = target>0 ? Math.min(100, Math.round(saleTotal/target*100)) : 0;
+  return `
+    ${topbar()}
+    <div class="hero-card">
+      <div class="hero-label">${t('todays_profit')}</div>
+      <div class="hero-amount">${fmt(profit)}</div>
+      <div class="hero-row">
+        <div class="hero-mini"><div class="l">${t('todays_sale')}</div><div class="v">${fmt(saleTotal)}</div></div>
+        <div class="hero-mini"><div class="l">${t('todays_expense')}</div><div class="v">${fmt(expTotal)}</div></div>
+      </div>
+    </div>
+    ${target>0 ? `
+    <div class="target-bar-wrap">
+      <div class="target-bar-top"><span>${t('target_progress')}</span><span>${fmt(saleTotal)} / ${fmt(target)}</span></div>
+      <div class="target-bar-track"><div class="target-bar-fill" style="width:${pct}%;"></div></div>
+    </div>` : ''}
+    <div class="grid2">
+      <div class="stat-box" onclick="show('stock')" style="cursor:pointer;"><div class="stat-icon" style="background:rgba(255,162,58,0.15);">📦</div><div class="l">${t('total_stock_value')}</div><div class="v">${fmt(stockValue())}</div></div>
+      <div class="stat-box"><div class="stat-icon" style="background:rgba(124,92,252,0.13);">🧾</div><div class="l">${t('total_udhaar')}</div><div class="v">${fmt(udhaarTotal())}</div></div>
+    </div>
+    <div class="section-title"><h3>${t('low_stock')}</h3></div>
+    ${lowStock.length ? lowStock.map(ty=>`
+      <div class="toy-row">
+        <div class="toy-emoji">${toyIcon(ty)}</div>
+        <div class="toy-info"><div class="name">${ty.name}</div><div class="meta">${catLabel(ty.category)}</div></div>
+        <div class="toy-price"><div class="amt">${fmt(ty.sellPrice)}</div><span class="stock-pill low">${ty.qty} ${t('qty_left')}</span></div>
+      </div>`).join('') : `<div class="empty">${t('no_low_stock')}</div>`}
+  `;
+}
+
+/* ================= STOCK ================= */
+let stockSearch = '', stockCatFilter = 'all';
+function renderStock(){
+  return `
+    ${topbar(t('total_types')+': '+db.toys.length, t('stock_list'))}
+    <div class="search-wrap">
+      <span class="si">🔎</span>
+      <input placeholder="${t('search_stock')}" value="${stockSearch}" oninput="onStockSearch(this.value)">
+    </div>
+    <div class="chip-row" id="catChips">
+      <div class="chip ${stockCatFilter==='all'?'on':''}" onclick="setStockCat('all')">${t('all_cat')}</div>
+      ${CATS.map(c=>`<div class="chip ${stockCatFilter===c.key?'on':''}" onclick="setStockCat('${c.key}')">${c.emoji} ${currentLang==='ur'?c.ur:c.en}</div>`).join('')}
+    </div>
+    <div id="stockList">${renderStockList()}</div>
+    <div style="height:4px;"></div>
+    <button class="btn btn-primary" onclick="renderAddStock()">${t('add_toy')}</button>
+  `;
+}
+function renderStockList(){
+  let list = db.toys;
+  if(stockCatFilter!=='all') list = list.filter(t=>t.category===stockCatFilter);
+  if(stockSearch.trim()) list = list.filter(t=>t.name.toLowerCase().includes(stockSearch.trim().toLowerCase()));
+  if(!list.length) return `<div class="empty">${t('no_records')}</div>`;
+  const th = db.settings.lowStockThreshold || 10;
+  return list.map(ty=>{
+    const marginPct = ty.sellPrice>0 ? Math.round((ty.sellPrice-ty.costPrice)/ty.sellPrice*100) : 0;
+    return `
+      <div class="toy-row">
+        <div class="toy-emoji">${toyIcon(ty)}</div>
+        <div class="toy-info"><div class="name">${ty.name}</div><div class="meta">${catLabel(ty.category)} · ${t('margin_pct')}: ${marginPct}%</div></div>
+        <div class="toy-price"><div class="amt">${fmt(ty.sellPrice)}</div><span class="stock-pill ${ty.qty<th?'low':'ok'}">${ty.qty} ${t('qty_left')}</span></div>
+        <button class="edit-ic" onclick="renderAddStock(${ty.id})">✎</button>
+      </div>`;
+  }).join('');
+}
+function onStockSearch(v){ stockSearch=v; document.getElementById('stockList').innerHTML = renderStockList(); }
+function setStockCat(key){ stockCatFilter=key; document.getElementById('screen').innerHTML = renderStock(); }
+
+let pendingImage = null, editingToyId = null;
+function renderAddStock(toyId){
+  editingToyId = toyId || null;
+  const existing = toyId ? db.toys.find(t=>t.id===toyId) : null;
+  pendingImage = existing ? existing.image : null;
+  document.getElementById('screen').innerHTML = `
+    ${topbar(null, existing ? t('edit_toy') : t('new_toy'))}
+    <div class="photo-picker">
+      <div class="photo-preview" id="photoPreview">${existing && existing.image ? `<img src="${existing.image}">` : '🧸'}</div>
+      <label class="photo-btn" for="photoInput" id="photoBtnLabel">${existing && existing.image ? t('change_photo') : t('add_photo')}</label>
+      <input id="photoInput" type="file" accept="image/*" style="display:none;" onchange="onPhotoPick(event)">
+    </div>
+    <label>${t('emoji_label')}</label><input id="f_emoji" value="${existing ? existing.emoji : '🧩'}">
+    <label>${t('name_label')}</label><input id="f_name" value="${existing ? existing.name : ''}">
+    <label>${t('category_label')}</label>
+    <select id="f_cat">${CATS.map(c=>`<option value="${c.key}" ${existing && existing.category===c.key ? 'selected':''}>${c.emoji} ${currentLang==='ur'?c.ur:c.en}</option>`).join('')}</select>
+    <label>${t('cost_price_label')}</label><input id="f_cost" type="number" value="${existing ? existing.costPrice : ''}" placeholder="0">
+    <label>${t('sell_price_label')}</label><input id="f_sell" type="number" value="${existing ? existing.sellPrice : ''}" placeholder="0">
+    <label>${t('qty_label')}</label><input id="f_qty" type="number" value="${existing ? existing.qty : ''}" placeholder="0">
+    <button class="btn btn-primary" onclick="submitAddStock()">${existing ? t('update_stock') : t('save_stock')}</button>
+    ${existing ? `<button class="btn btn-danger" onclick="deleteToy(${existing.id})">${t('delete')}</button>` : ''}
+  `;
+}
+function onPhotoPick(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    pendingImage = reader.result;
+    document.getElementById('photoPreview').innerHTML = `<img src="${pendingImage}">`;
+    document.getElementById('photoBtnLabel').textContent = t('change_photo');
+  };
+  reader.readAsDataURL(file);
+}
+function submitAddStock(){
+  const name = document.getElementById('f_name').value.trim();
+  const category = document.getElementById('f_cat').value;
+  const costPrice = Number(document.getElementById('f_cost').value);
+  const sellPrice = Number(document.getElementById('f_sell').value);
+  const qty = Number(document.getElementById('f_qty').value);
+  const emoji = document.getElementById('f_emoji').value.trim() || '🧸';
+  if(!name || !costPrice || !sellPrice || !qty){ toast(t('fill_all')); return; }
+  if(editingToyId){
+    const ty = db.toys.find(t=>t.id===editingToyId);
+    Object.assign(ty, {name, category, costPrice, sellPrice, qty, emoji, image:pendingImage});
+    saveDB(); toast(t('toy_updated'));
+  } else {
+    db.toys.push({id:db.nextId.toy++, name, emoji, image:pendingImage, category, costPrice, sellPrice, qty});
+    saveDB(); toast(t('toy_added'));
+  }
+  editingToyId = null;
+  show('stock');
+}
+function deleteToy(id){
+  if(!confirm(t('delete_confirm'))) return;
+  db.toys = db.toys.filter(t=>t.id!==id);
+  saveDB(); toast(t('delete'));
+  show('stock');
+}
+
+/* ================= NEW SALE ================= */
+function renderSale(){
+  if(db.toys.length===0) return `${topbar()}<div class="empty">${t('no_toys')}</div>`;
+  return `
+    ${topbar(null, t('record_sale'))}
+    <label>${t('select_toy')}</label>
+    <select id="s_toy" onchange="onSaleToyChange()">
+      ${db.toys.map(ty=>`<option value="${ty.id}">${ty.emoji} ${ty.name} (${ty.qty})</option>`).join('')}
+    </select>
+    <label>${t('qty_label')}</label>
+    <input id="s_qty" type="number" value="1" min="1" oninput="updateSalePreview()">
+    <label>${t('sell_price_now')}</label>
+    <input id="s_price" type="number" oninput="updateSalePreview()">
+    <label>${t('discount_label')}</label>
+    <input id="s_discount" type="number" value="0" oninput="updateSalePreview()">
+    <div class="total-preview"><div class="l">${t('total_amount')}</div><div class="v" id="s_total">Rs 0</div></div>
+    <div class="profit-preview">${t('margin_preview')}: <b id="s_margin">Rs 0</b></div>
+    <label>${t('payment_type')}</label>
+    <div class="paytype">
+      <button id="pay_cash" class="on" onclick="setPay('cash')">${t('cash')}</button>
+      <button id="pay_udhaar" onclick="setPay('udhaar')">${t('credit')}</button>
+    </div>
+    <div id="udhaar_name_wrap" style="display:none;">
+      <label>${t('customer_name')}</label>
+      <input id="s_customer" placeholder="${t('customer_ph')}">
+    </div>
+    <button class="btn btn-primary" onclick="submitSale()">${t('save_sale')}</button>
+  `;
+}
+let salePayType = 'cash';
+function onSaleToyChange(){
+  const toyId = Number(document.getElementById('s_toy').value);
+  const toy = db.toys.find(x=>x.id===toyId);
+  document.getElementById('s_price').value = toy ? toy.sellPrice : 0;
+  updateSalePreview();
+}
+function setPay(type){
+  salePayType = type;
+  document.getElementById('pay_cash').classList.toggle('on', type==='cash');
+  document.getElementById('pay_udhaar').classList.toggle('on', type==='udhaar');
+  document.getElementById('udhaar_name_wrap').style.display = type==='udhaar' ? 'block':'none';
+}
+function updateSalePreview(){
+  const toyId = Number(document.getElementById('s_toy').value);
+  const qty = Number(document.getElementById('s_qty').value)||0;
+  const price = Number(document.getElementById('s_price').value)||0;
+  const discount = Number(document.getElementById('s_discount').value)||0;
+  const toy = db.toys.find(x=>x.id===toyId);
+  const total = Math.max(0, price*qty - discount);
+  document.getElementById('s_total').textContent = fmt(total);
+  const margin = toy ? (price*qty - discount) - toy.costPrice*qty : 0;
+  document.getElementById('s_margin').textContent = fmt(margin);
+}
+function submitSale(){
+  const toyId = Number(document.getElementById('s_toy').value);
+  const qty = Number(document.getElementById('s_qty').value);
+  const price = Number(document.getElementById('s_price').value);
+  const discount = Number(document.getElementById('s_discount').value)||0;
+  const toy = db.toys.find(x=>x.id===toyId);
+  if(!toy || !qty || qty<1 || !price){ toast(t('enter_valid_qty')); return; }
+  if(qty>toy.qty){ toast(t('not_enough_stock')); return; }
+  const total = Math.max(0, price*qty - discount);
+  const profit = total - toy.costPrice*qty;
+  toy.qty -= qty;
+  const saleId = db.nextId.sale++;
+  db.sales.push({id:saleId, date:todayStr(), toyId, toyName:toy.name, toyEmoji:toy.emoji, toyImage:toy.image, qty, price, discount, costPrice:toy.costPrice, total, profit, pay:salePayType});
+  if(salePayType==='udhaar'){
+    const name = (document.getElementById('s_customer').value||'').trim() || '—';
+    db.udhaar.push({id:db.nextId.udhaar++, name, amount:total, date:todayStr(), saleId});
+  }
+  saveDB(); toast(t('sale_saved'));
+  salePayType='cash';
+  show('dashboard');
+}
+
+/* ================= UDHAAR (CREDIT) ================= */
+let udhaarView = 'entries';
+function renderUdhaar(){
+  return `
+    ${topbar(t('total_pending')+': '+fmt(udhaarTotal()), t('udhaar_register'))}
+    <div class="paytype" style="margin-bottom:16px;">
+      <button class="${udhaarView==='entries'?'on':''}" onclick="setUdhaarView('entries')">${t('entries_view')}</button>
+      <button class="${udhaarView==='customers'?'on':''}" onclick="setUdhaarView('customers')">${t('customers_view')}</button>
+    </div>
+    <div id="udhaarBody">${renderUdhaarBody()}</div>
+    <div style="height:4px;"></div>
+    <button class="btn btn-primary" onclick="renderAddExpense()">${t('add_expense')}</button>
+  `;
+}
+function setUdhaarView(v){ udhaarView=v; document.getElementById('udhaarBody').innerHTML = renderUdhaarBody(); }
+function renderUdhaarBody(){
+  if(udhaarView==='customers'){
+    const groups = {};
+    db.udhaar.forEach(u=>{ groups[u.name] = (groups[u.name]||0) + u.amount; });
+    const list = Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+    if(!list.length) return `<div class="empty">${t('no_customers')}</div>`;
+    return list.map(([name,amt])=>`
+      <div class="udhaar-card">
+        <div class="udhaar-top">
+          <div class="avatar">${name.slice(0,2)}</div>
+          <div class="udhaar-info"><div class="n">${name}</div><div class="d">${t('total_owed')}</div></div>
+          <div class="udhaar-amt">${fmt(amt)}</div>
+        </div>
+      </div>`).join('');
+  }
+  if(!db.udhaar.length) return `<div class="empty">${t('no_udhaar')}</div>`;
+  return db.udhaar.map(u=>`
+    <div class="udhaar-card">
+      <div class="udhaar-top">
+        <div class="avatar">${u.name.slice(0,2)}</div>
+        <div class="udhaar-info"><div class="n">${u.name}</div><div class="d">${niceDate(u.date)}</div></div>
+        <div class="udhaar-amt">${fmt(u.amount)}</div>
+        <button class="pay-btn" onclick="markPaid(${u.id})">${t('collect')}</button>
+      </div>
+      <div style="text-align:end;"><button class="partial-btn" onclick="togglePartial(${u.id})">${t('partial_collect')}</button></div>
+      <div class="partial-row" id="partial_${u.id}" style="display:none;">
+        <input type="number" id="partial_input_${u.id}" value="${u.amount}" max="${u.amount}">
+        <button onclick="collectPartial(${u.id})">${t('collect')}</button>
+      </div>
+    </div>`).join('');
+}
+function togglePartial(id){
+  const el = document.getElementById('partial_'+id);
+  el.style.display = el.style.display==='none' ? 'flex' : 'none';
+}
+function collectPartial(id){
+  const u = db.udhaar.find(x=>x.id===id);
+  const val = Number(document.getElementById('partial_input_'+id).value);
+  if(!val || val<=0) return;
+  if(val>=u.amount){ db.udhaar = db.udhaar.filter(x=>x.id!==id); }
+  else{ u.amount -= val; }
+  saveDB(); toast(t('partial_saved'));
+  show('udhaar');
+}
+function markPaid(id){
+  db.udhaar = db.udhaar.filter(u=>u.id!==id);
+  saveDB(); toast(t('udhaar_collected'));
+  show('udhaar');
+}
+function renderAddExpense(){
+  document.getElementById('screen').innerHTML = `
+    ${topbar(null, t('add_expense_title'))}
+    <label>${t('desc_label')}</label><input id="e_desc" placeholder="${t('desc_ph')}">
+    <label>${t('amount_label')}</label><input id="e_amount" type="number" placeholder="0">
+    <button class="btn btn-primary" onclick="submitExpense()">${t('save_expense')}</button>
+  `;
+}
+function submitExpense(){
+  const desc = document.getElementById('e_desc').value.trim();
+  const amount = Number(document.getElementById('e_amount').value);
+  if(!desc || !amount){ toast(t('fill_all')); return; }
+  db.expenses.push({id:db.nextId.expense++, date:todayStr(), desc, amount});
+  saveDB(); toast(t('expense_saved'));
+  show('dashboard');
+}
+
+/* ================= REPORTS ================= */
+let reportsRange = 'week';
+function renderReports(){
+  return `
+    ${topbar(t('week_overview'), t('reports_title'))}
+    <div class="paytype" style="margin-bottom:16px;">
+      <button class="${reportsRange==='week'?'on':''}" onclick="setReportsRange('week')">${t('week_tab')}</button>
+      <button class="${reportsRange==='month'?'on':''}" onclick="setReportsRange('month')">${t('month_tab')}</button>
+    </div>
+    <div id="reportsBody">${reportsRange==='week' ? renderWeekReport() : renderMonthReport()}</div>
+  `;
+}
+function setReportsRange(r){ reportsRange=r; document.getElementById('reportsBody').innerHTML = reportsRange==='week' ? renderWeekReport() : renderMonthReport(); }
+function bestSellersHtml(salesArr){
+  const sold = {};
+  salesArr.forEach(s=>{ sold[s.toyName] = (sold[s.toyName]||0) + s.qty; });
+  const top = Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return `
+    <div class="section-title"><h3>${t('best_sellers')}</h3></div>
+    ${top.length ? top.map((tp,i)=>`
+      <div class="toy-row"><div class="toy-emoji">🏆</div><div class="toy-info"><div class="name">${tp[0]}</div><div class="meta">${tp[1]} ${t('pcs_sold')}</div></div><div class="toy-price"><div class="amt">#${i+1}</div></div></div>
+    `).join('') : `<div class="empty">${t('no_sales_yet')}</div>`}`;
+}
+function renderWeekReport(){
+  const days = [];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  const daySales = days.map(d=>db.sales.filter(s=>s.date===d).reduce((a,s)=>a+s.total,0));
+  const dayMargins = days.map(d=>db.sales.filter(s=>s.date===d).reduce((a,s)=>a+s.profit,0));
+  const max = Math.max(...daySales, 1);
+  const weekTotal = daySales.reduce((a,b)=>a+b,0);
+  const weekMargin = dayMargins.reduce((a,b)=>a+b,0);
+  const weekExp = db.expenses.filter(e=>days.includes(e.date)).reduce((a,e)=>a+e.amount,0);
+  const dayNames = days.map((d,i)=> i===6 ? t('today') : new Date(d).toLocaleDateString(currentLang==='ur'?'ur':'en',{weekday:'short'}));
+  const weekSales = db.sales.filter(s=>days.includes(s.date));
+  return `
+    <div class="stat-box" style="margin-bottom:16px;">
+      <div class="l" style="margin-bottom:2px;">${t('weekly_sale')}</div>
+      <div style="display:flex; align-items:flex-end; gap:8px; height:110px; padding:12px 2px 0;">
+        ${daySales.map((v,i)=>`
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+            <div style="width:100%; border-radius:8px 8px 3px 3px; height:${Math.max(6,(v/max)*100)}%; background:${i===6?'linear-gradient(180deg,var(--coral),var(--mango))':'var(--card-light)'};"></div>
+            <span style="font-size:9px; color:${i===6?'var(--coral)':'var(--text-lo)'}; font-weight:${i===6?800:600}; margin-top:5px;">${dayNames[i]}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="stat-box"><div class="stat-icon" style="background:rgba(0,184,163,0.13);">📈</div><div class="l">${t('week_total_sale')}</div><div class="v">${fmt(weekTotal)}</div></div>
+      <div class="stat-box"><div class="stat-icon" style="background:rgba(255,93,115,0.15);">💰</div><div class="l">${t('week_profit')}</div><div class="v">${fmt(weekMargin-weekExp)}</div></div>
+    </div>
+    ${bestSellersHtml(weekSales)}
+  `;
+}
+function renderMonthReport(){
+  const days = [];
+  for(let i=29;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  const monthSales = db.sales.filter(s=>days.includes(s.date));
+  const total = monthSales.reduce((a,s)=>a+s.total,0);
+  const margin = monthSales.reduce((a,s)=>a+s.profit,0);
+  const exp = db.expenses.filter(e=>days.includes(e.date)).reduce((a,e)=>a+e.amount,0);
+  return `
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="stat-box"><div class="stat-icon" style="background:rgba(0,184,163,0.13);">📈</div><div class="l">${t('week_total_sale')} (30d)</div><div class="v">${fmt(total)}</div></div>
+      <div class="stat-box"><div class="stat-icon" style="background:rgba(255,93,115,0.15);">💰</div><div class="l">${t('week_profit')} (30d)</div><div class="v">${fmt(margin-exp)}</div></div>
+    </div>
+    ${bestSellersHtml(monthSales)}
+  `;
+}
+
+/* ================= HISTORY ================= */
+function allDates(){
+  const set = new Set();
+  db.sales.forEach(s=>set.add(s.date));
+  db.expenses.forEach(e=>set.add(e.date));
+  return Array.from(set).sort((a,b)=> b.localeCompare(a));
+}
+function dayTotals(date){
+  const daySales = db.sales.filter(s=>s.date===date);
+  const sT = daySales.reduce((a,s)=>a+s.total,0);
+  const marginT = daySales.reduce((a,s)=>a+s.profit,0);
+  const eT = db.expenses.filter(e=>e.date===date).reduce((a,e)=>a+e.amount,0);
+  return {sT, eT, profit:marginT-eT};
+}
+let historyQuery = '';
+function renderHistory(){
+  return `
+    ${topbar(null, t('history_title'))}
+    <div class="search-wrap">
+      <span class="si">🔎</span>
+      <input placeholder="${t('search_ph')}" value="${historyQuery}" oninput="onHistorySearch(this.value)">
+    </div>
+    <div id="history_results">${renderHistoryBody()}</div>
+  `;
+}
+function onHistorySearch(v){ historyQuery = v; document.getElementById('history_results').innerHTML = renderHistoryBody(); }
+function renderHistoryBody(){
+  const q = historyQuery.trim().toLowerCase();
+  if(q){
+    const hits = [];
+    db.sales.forEach(s=>{ if(s.toyName.toLowerCase().includes(q) || String(s.total).includes(q)) hits.push({type:'sale', ...s}); });
+    db.expenses.forEach(e=>{ if(e.desc.toLowerCase().includes(q) || String(e.amount).includes(q)) hits.push({type:'expense', ...e}); });
+    db.udhaar.forEach(u=>{ if(u.name.toLowerCase().includes(q) || String(u.amount).includes(q)) hits.push({type:'udhaar', ...u}); });
+    hits.sort((a,b)=> b.date.localeCompare(a.date));
+    if(!hits.length) return `<div class="empty">${t('no_search_results')}</div>`;
+    return hits.map(h=>{
+      if(h.type==='sale') return `<div class="tx-row"><div class="tx-ic" style="background:rgba(0,184,163,0.13);">${h.toyImage?`<img src="${h.toyImage}">`:(h.toyEmoji||'🧸')}</div><div class="tx-info"><div class="t">${h.toyName} × ${h.qty}</div><div class="s">${niceDate(h.date)} · ${h.pay==='cash'?t('cash'):t('credit')}</div></div><div class="tx-amt" style="color:var(--mint);">+${fmt(h.total)}</div></div>`;
+      if(h.type==='expense') return `<div class="tx-row"><div class="tx-ic" style="background:rgba(255,93,115,0.15);">💸</div><div class="tx-info"><div class="t">${h.desc}</div><div class="s">${niceDate(h.date)}</div></div><div class="tx-amt" style="color:var(--coral);">-${fmt(h.amount)}</div></div>`;
+      return `<div class="tx-row"><div class="tx-ic" style="background:rgba(124,92,252,0.13);">🧍</div><div class="tx-info"><div class="t">${h.name}</div><div class="s">${niceDate(h.date)} · ${t('credit')}</div></div><div class="tx-amt" style="color:var(--lilac);">${fmt(h.amount)}</div></div>`;
+    }).join('');
+  }
+  const dates = allDates();
+  if(!dates.length) return `<div class="empty">${t('no_records')}</div>`;
+  return `<div class="section-title" style="margin-top:0;"><h3>${t('all_time_records')}</h3></div>` +
+    dates.map(d=>{
+      const {sT, eT, profit} = dayTotals(d);
+      const dt = new Date(d);
+      const dayNum = dt.getDate();
+      const mon = dt.toLocaleDateString(currentLang==='ur'?'ur':'en',{month:'short'});
+      return `
+        <div class="day-card" onclick="openDay('${d}')">
+          <div class="dd"><div class="num">${dayNum}</div><div class="mon">${mon}</div></div>
+          <div class="info"><div class="dt">${niceDate(d)}</div><div class="sum">${t('todays_sale')}: ${fmt(sT)} · ${t('todays_expense')}: ${fmt(eT)}</div></div>
+          <div class="prof"><div class="v">${fmt(profit)}</div><div class="l">${t('todays_profit')}</div></div>
+          <div class="chev">${currentLang==='ur'?'‹':'›'}</div>
+        </div>`;
+    }).join('');
+}
+function shareDay(date){
+  const {sT, eT, profit} = dayTotals(date);
+  const sales = db.sales.filter(s=>s.date===date);
+  let text = `${t('shop_name')} — ${niceDate(date)}\n${t('todays_sale')}: ${fmt(sT)}\n${t('todays_expense')}: ${fmt(eT)}\n${t('profit_of_day')}: ${fmt(profit)}\n\n`;
+  sales.forEach(s=>{ text += `• ${s.toyName} × ${s.qty} — ${fmt(s.total)}\n`; });
+  if(navigator.share){
+    navigator.share({text}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(()=>toast(t('copied')));
+  }
+}
+function deleteSale(saleId, date){
+  if(!confirm(t('delete_confirm'))) return;
+  const sale = db.sales.find(s=>s.id===saleId);
+  if(sale){
+    const toy = db.toys.find(x=>x.id===sale.toyId);
+    if(toy) toy.qty += sale.qty;
+    db.udhaar = db.udhaar.filter(u=>u.saleId!==saleId);
+    db.sales = db.sales.filter(s=>s.id!==saleId);
+    saveDB();
+  }
+  openDay(date);
+}
+function openDay(date){
+  const sales = db.sales.filter(s=>s.date===date);
+  const expenses = db.expenses.filter(e=>e.date===date);
+  const udhaar = db.udhaar.filter(u=>u.date===date);
+  const {sT, eT, profit} = dayTotals(date);
+  document.getElementById('screen').innerHTML = `
+    <div class="back-row">
+      <button class="back-btn" onclick="show('history')">${currentLang==='ur'?'›':'‹'}</button>
+      <div style="flex:1;">
+        <div class="greeting">${t('day_detail')}</div>
+        <div class="shop-name" style="font-size:16px;">${niceDate(date)}</div>
+      </div>
+      <button class="icon-btn" onclick="shareDay('${date}')" style="width:auto; padding:0 10px; font-size:11px; font-weight:800;">${t('share_day')}</button>
+    </div>
+    <div class="hero-card">
+      <div class="hero-label">${t('profit_of_day')}</div>
+      <div class="hero-amount">${fmt(profit)}</div>
+      <div class="hero-row">
+        <div class="hero-mini"><div class="l">${t('todays_sale')}</div><div class="v">${fmt(sT)}</div></div>
+        <div class="hero-mini"><div class="l">${t('todays_expense')}</div><div class="v">${fmt(eT)}</div></div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:6px;"><h3>${t('sales_section')} (${sales.length})</h3></div>
+    ${sales.length ? sales.map(s=>`
+      <div class="tx-row"><div class="tx-ic" style="background:rgba(0,184,163,0.13);">${s.toyImage?`<img src="${s.toyImage}">`:(s.toyEmoji||'🧸')}</div><div class="tx-info"><div class="t">${s.toyName} × ${s.qty} @ ${fmt(s.price)}</div><div class="s">${s.pay==='cash'?t('cash'):t('credit')} · ${t('margin_preview')}: ${fmt(s.profit)}</div></div><div class="tx-amt" style="color:var(--mint);">+${fmt(s.total)}</div><button class="tx-del" onclick="deleteSale(${s.id},'${date}')">🗑</button></div>
+    `).join('') : `<div class="empty">${t('no_records')}</div>`}
+    <div class="section-title"><h3>${t('expenses_section')} (${expenses.length})</h3></div>
+    ${expenses.length ? expenses.map(e=>`
+      <div class="tx-row"><div class="tx-ic" style="background:rgba(255,93,115,0.15);">💸</div><div class="tx-info"><div class="t">${e.desc}</div></div><div class="tx-amt" style="color:var(--coral);">-${fmt(e.amount)}</div></div>
+    `).join('') : `<div class="empty">${t('no_records')}</div>`}
+    ${udhaar.length ? `
+    <div class="section-title"><h3>${t('udhaar_section')} (${udhaar.length})</h3></div>
+    ${udhaar.map(u=>`
+      <div class="tx-row"><div class="tx-ic" style="background:rgba(124,92,252,0.13);">🧍</div><div class="tx-info"><div class="t">${u.name}</div></div><div class="tx-amt" style="color:var(--lilac);">${fmt(u.amount)}</div></div>
+    `).join('')}` : ''}
+  `;
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+}
+
+/* ================= SETTINGS ================= */
+function renderSettings(){
+  document.getElementById('screen').innerHTML = `
+    <div class="back-row">
+      <button class="back-btn" onclick="show('dashboard')">${currentLang==='ur'?'›':'‹'}</button>
+      <div><div class="greeting">${t('shop_name')}</div><div class="shop-name" style="font-size:16px;">${t('settings')}</div></div>
+    </div>
+    <div class="settings-row">
+      <div><div class="lab">${t('theme_label')}</div></div>
+      <div class="theme-pick">
+        <button class="${currentTheme==='light'?'on':''}" onclick="setTheme('light')">☀️ ${t('light')}</button>
+        <button class="${currentTheme==='dark'?'on':''}" onclick="setTheme('dark')">🌙 ${t('dark')}</button>
+      </div>
+    </div>
+    <label>${t('low_threshold_label')}</label>
+    <input id="set_threshold" type="number" value="${db.settings.lowStockThreshold}">
+    <label>${t('daily_target_label')}</label>
+    <input id="set_target" type="number" value="${db.settings.dailyTarget}">
+    <button class="btn btn-primary" onclick="saveSettings()">${t('save_settings')}</button>
+
+    <div class="section-title"><h3>${t('backup_title')}</h3></div>
+    <div class="settings-row">
+      <div><div class="lab">${t('backup_title')}</div><div class="sub">${t('backup_sub')}</div></div>
+      <button class="icon-btn" style="width:auto; padding:8px 12px; font-size:11px; font-weight:800;" onclick="downloadBackup()">${t('backup_btn')}</button>
+    </div>
+    <div class="settings-row">
+      <div><div class="lab">${t('restore_title')}</div><div class="sub">${t('restore_sub')}</div></div>
+      <label class="icon-btn" style="width:auto; padding:8px 12px; font-size:11px; font-weight:800; cursor:pointer;" for="restoreInput">${t('restore_btn')}</label>
+      <input id="restoreInput" type="file" accept="application/json" style="display:none;" onchange="restoreBackup(event)">
+    </div>
+  `;
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+}
+function saveSettings(){
+  db.settings.lowStockThreshold = Number(document.getElementById('set_threshold').value) || 10;
+  db.settings.dailyTarget = Number(document.getElementById('set_target').value) || 0;
+  saveDB(); toast(t('settings_saved'));
+  show('dashboard');
+}
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'azlan-toy-store-backup-'+todayStr()+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function restoreBackup(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!confirm(t('restore_confirm'))) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed.toys || !parsed.sales){ toast(t('restore_failed')); return; }
+      db = parsed;
+      if(!db.settings) db.settings = {lowStockThreshold:10, dailyTarget:0};
+      saveDB(); toast(t('restore_done'));
+      show('dashboard');
+    }catch(err){ toast(t('restore_failed')); }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= ROUTER ================= */
+let currentScreen = 'dashboard';
+function show(name){
+  currentScreen = name;
+  const renderers = {dashboard:renderDashboard, stock:renderStock, sale:renderSale, udhaar:renderUdhaar, reports:renderReports, history:renderHistory, settings:renderSettings};
+  if(name==='settings'){ renderSettings(); return; }
+  document.getElementById('screen').innerHTML = renderers[name]();
+  document.querySelectorAll('.navitem[data-screen]').forEach(n=>n.classList.toggle('active', n.dataset.screen===name));
+  if(name==='sale'){ salePayType='cash'; onSaleToyChange(); }
+  if(name==='history'){ historyQuery=''; }
+  if(name==='stock'){ stockSearch=''; stockCatFilter='all'; }
+  if(name==='udhaar'){ udhaarView='entries'; }
+}
+document.querySelectorAll('.navitem[data-screen]').forEach(n=> n.addEventListener('click', ()=>show(n.dataset.screen)) );
+document.getElementById('fabBtn').addEventListener('click', ()=>show('sale'));
+
+/* also expose stock nav (accessed via dashboard low-stock section / add toy flow) */
+function goStock(){ show('stock'); }
+
+/* init */
+document.getElementById('htmlRoot').setAttribute('dir', currentLang==='ur' ? 'rtl':'ltr');
+document.getElementById('htmlRoot').setAttribute('lang', currentLang);
+document.getElementById('htmlRoot').setAttribute('data-theme', currentTheme);
+show('dashboard');
+
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
